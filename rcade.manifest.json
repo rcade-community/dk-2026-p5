@@ -1,0 +1,18 @@
+{
+  "$schema": "https://rcade.dev/manifest.schema.json",
+  "name": "dk-2026-p5",
+  "display_name": "DK 2026",
+  "description": "tktk",
+  "visibility": "public",
+  "authors": [
+    {
+      "display_name": "Alex McKendry"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@rcade/input-classic",
+      "version": "1.0.0"
+    }
+  ]
+}
