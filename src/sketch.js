@@ -8,22 +8,22 @@ const HEIGHT = 262;
 const PIVOT_A_X = 70;
 const PIVOT_B_X = 266;
 const BARREL_START_X = 168;
-const BARREL_START_Y = 205;
+const BARREL_START_Y = 225;
 const MAX_SPREAD = 50;
 const GRAV = .30
-const PIVOT_START_HEIGHT = 235;
+const PIVOT_START_HEIGHT = 240;
 const SPEED = 1.5;
-const MAX_PUSH = 5.0;
+const MAX_PUSH = 7.0;
+
+const HAZARD_SIZE = 23
+const hazard_poss = []
+for (let i = 0; i < 12; i++) {
+    const x = Math.floor(Math.random() * 10.0) / 10.0
+    const y = Math.floor(Math.random() * 10.0) / 10.0
+    hazard_poss[i] = [x, y]
+}
 
 const sketch = (p) => {
-
-    const line_to_plane = (ax, ay, bx, by) => {
-        const point = p.createVector(ax, ay);
-        const line_vec = p.createVector(by - ay, ax - bx);
-        const normal = p5.Vector.normalize(line_vec); 
-        let dist = normal.dot(point);
-        return [normal, dist];
-    }
 
     // const circle_line_collision = (center, radius, vel, plane_normal, plane_dist) => {
     //     const dist = plane_normal.dot(center) - plane_dist; 
@@ -41,6 +41,14 @@ const sketch = (p) => {
     //         }
     //     }
     // }
+
+    const line_to_plane = (ax, ay, bx, by) => {
+        const point = p.createVector(ax, ay);
+        const line_vec = p.createVector(by - ay, ax - bx);
+        const normal = p5.Vector.normalize(line_vec); 
+        let dist = normal.dot(point);
+        return [normal, dist];
+    }
 
     const static_circle_line_collision = (center, radius, plane_normal, plane_dist) => {
         const dist = plane_normal.dot(center) - plane_dist; 
@@ -119,23 +127,6 @@ const sketch = (p) => {
             }
         }
 
-        // const barrel_vel = p5.Vector.sub(barrel_pos, prev_barrel_pos);
-
-        // let collision = circle_line_collision(barrel_pos, ballSize, barrel_vel, normal, dist);
-        // let loops = 10;
-        // if (collision.hit && barrel_pos.x >= PIVOT_A_X && barrel_pos.x <= PIVOT_B_X) {
-        //     while (collision.hit && loops > 0) {
-        //         // prev_barrel_pos = barrel_pos.copy()
-        //         barrel_pos.add(p5.Vector.mult(barrel_vel, (collision.t - 0.02)))
-        //         barrel_vel.mult(1.0 - collision.t);
-        //         const reflection_mag = barrel_vel.dot(normal) * 0.75;
-        //         barrel_vel.sub(p5.Vector.mult(normal, reflection_mag));
-        //         collision = circle_line_collision(barrel_pos, ballSize, barrel_vel, normal, dist); 
-        //         loops -= 1;
-        //     }
-        // } 
-
-
         if (PLAYER_1.A) {
             p.fill(255, 100, 100);
         } else if (PLAYER_1.B) {
@@ -144,17 +135,27 @@ const sketch = (p) => {
             p.fill(100, 200, 255);
         }
 
+
+        p.noFill(); 
+        p.stroke(255, 0, 0);
+        for (const hazard of hazard_poss) {
+            const x = hazard[0] * WIDTH
+            const y = hazard[1] * HEIGHT
+            p.ellipse(x, y, HAZARD_SIZE, HAZARD_SIZE)
+        }
         p.noStroke();
-        p.ellipse(PIVOT_A_X, pivot_a + ballSize / 2, ballSize, ballSize);
-        p.ellipse(PIVOT_B_X, pivot_b + ballSize / 2, ballSize, ballSize);
+
+        p.fill(100, 0, 255);
         p.ellipse(barrel_pos.x, barrel_pos.y, ballSize, ballSize);
 
+        p.fill(255, 100, 100);
+        p.ellipse(PIVOT_A_X, pivot_a + ballSize / 2, ballSize, ballSize);
+        p.ellipse(PIVOT_B_X, pivot_b + ballSize / 2, ballSize, ballSize);
         p.push()
         p.translate(PIVOT_A_X, pivot_a)
         const angle = Math.atan2(PIVOT_B_X - PIVOT_A_X, pivot_a - pivot_b)
         p.rotate(angle)
         // p.line(0, 0, PIVOT_B_X, pivot_b);
-        p.stroke(255, 0, 0)
         p.rect(0, 0, 10, PIVOT_A_X - PIVOT_B_X);
         // p.line(0, 0, 0, PIVOT_A_X - PIVOT_B_X)
         p.pop()
